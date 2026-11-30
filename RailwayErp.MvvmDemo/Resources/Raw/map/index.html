@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="leaflet.css" />
+    <style>
+        html, body, #map { height: 100%; margin: 0; }
+        .leaflet-popup-content { font-family: "Segoe UI", sans-serif; font-size: 13px; }
+    </style>
+</head>
+<body>
+<div id="map"></div>
+<script src="leaflet.js"></script>
+<script>
+    // Карта OpenStreetMap для сторінки «Карта актів огляду».
+    // Маркери передає застосунок викликом setPins(...) з елемента OsmMapView.
+    L.Icon.Default.imagePath = 'images/';
+    var map = L.map('map').setView([50.45, 30.52], 11);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    var layer = L.layerGroup().addTo(map);
+
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function setPins(pins) {
+        layer.clearLayers();
+        var bounds = [];
+        pins.forEach(function (p) {
+            var marker = L.marker([p.lat, p.lon]).addTo(layer);
+            marker.bindPopup('<b>' + escapeHtml(p.kind) + ': вагон № ' + escapeHtml(p.wagon) + '</b><br/>' + escapeHtml(p.text));
+            bounds.push([p.lat, p.lon]);
+        });
+        if (bounds.length === 1) map.setView(bounds[0], 15);
+        else if (bounds.length > 1) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
+        return bounds.length;
+    }
+
+    function openPopup(index) {
+        var markers = layer.getLayers();
+        if (markers[index]) markers[index].openPopup();
+    }
+</script>
+</body>
+</html>

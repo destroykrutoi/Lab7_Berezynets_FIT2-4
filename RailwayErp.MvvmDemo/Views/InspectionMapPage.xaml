@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RailwayErp.MvvmDemo.ViewModels"
+             xmlns:m="clr-namespace:RailwayErp.MvvmDemo.Models"
+             xmlns:controls="clr-namespace:RailwayErp.MvvmDemo.Controls"
+             x:Class="RailwayErp.MvvmDemo.Views.InspectionMapPage"
+             x:DataType="vm:InspectionMapViewModel"
+             Title="Карта актів огляду">
+
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior IsVisible="False" />
+    </Shell.BackButtonBehavior>
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto" Padding="12" RowSpacing="8">
+        <Label AutomationId="MapSummary" Text="{Binding Summary}" FontAttributes="Bold" />
+
+        <!-- маркери — прив'язка ItemsSource до колекції ViewModel -->
+        <controls:OsmMapView Grid.Row="1" ItemsSource="{Binding InspectionPins}" />
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding InspectionPins}" MaximumHeightRequest="150" SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="m:InspectionPinItem">
+                    <Grid ColumnDefinitions="*,Auto" Padding="0,2" ColumnSpacing="8">
+                        <Label VerticalOptions="Center" FontSize="13"
+                               Text="{Binding WagonNumber, StringFormat='Вагон № {0}'}" />
+                        <Button Grid.Column="1" Text="Відкрити в картах" FontSize="13" Padding="10,4"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:InspectionMapViewModel}}, Path=OpenInMapsCommand}"
+                                CommandParameter="{Binding .}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Button Grid.Row="3" AutomationId="MapBackButton" Text="Назад" Command="{Binding BackCommand}" />
+    </Grid>
+</ContentPage>

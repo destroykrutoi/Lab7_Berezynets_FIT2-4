@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RailwayErp.MvvmDemo.ViewModels"
+             x:Class="RailwayErp.MvvmDemo.Views.InspectionEditPage"
+             x:DataType="vm:InspectionEditViewModel"
+             Title="Акт огляду">
+
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior IsVisible="False" />
+    </Shell.BackButtonBehavior>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="8">
+            <Label AutomationId="InspHeader" Text="{Binding Header}" FontSize="20" FontAttributes="Bold" />
+            <Label Text="Номер вагона (8 цифр)" />
+            <Entry AutomationId="WagonEntry" Text="{Binding WagonNumber}" Keyboard="Numeric" MaxLength="8" />
+            <Label Text="Опис дефекту" />
+            <Editor AutomationId="DefectEditor" Text="{Binding DefectDescription}" AutoSize="TextChanges" MinimumHeightRequest="60" />
+
+            <Label Text="Фото дефекту" FontAttributes="Bold" Margin="0,8,0,0" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Button AutomationId="TakePhotoButton" Text="Зняти камерою" Command="{Binding TakePhotoCommand}" />
+                <Button Grid.Column="1" AutomationId="PickPhotoButton" Text="З галереї" Command="{Binding PickPhotoCommand}" />
+            </Grid>
+            <Image AutomationId="PhotoThumb" Source="{Binding PhotoPath}" HeightRequest="150" Aspect="AspectFit"
+                   IsVisible="{Binding HasPhoto}" />
+
+            <Label Text="Місце огляду" FontAttributes="Bold" Margin="0,8,0,0" />
+            <Button AutomationId="LocateButton" Text="Визначити місцеперебування" Command="{Binding LocateCommand}" />
+            <Label AutomationId="CoordsLabel" Text="{Binding CoordinatesText, StringFormat='Координати: {0}'}" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="24" />
+            <Label AutomationId="InspMessage" Text="{Binding Message}">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding IsError}" Value="True">
+                        <Setter Property="TextColor" Value="#C62828" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Label" Binding="{Binding IsError}" Value="False">
+                        <Setter Property="TextColor" Value="#2E7D32" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+            <Button AutomationId="OpenSettingsButton" Text="Відкрити налаштування дозволів"
+                    Command="{Binding OpenSettingsCommand}" IsVisible="{Binding CanOpenSettings}" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,8,0,0">
+                <Button AutomationId="SaveInspectionButton" Text="Зберегти акт" Command="{Binding SaveCommand}" />
+                <Button Grid.Column="1" AutomationId="CancelInspectionButton" Text="Скасувати" Command="{Binding CancelCommand}" />
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
